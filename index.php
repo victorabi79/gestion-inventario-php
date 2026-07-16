@@ -1,95 +1,137 @@
 <?php
 /**
- * ACTIVIDAD: Programación Orientada a Objetos en PHP
- * CONCEPTO 1: Definición de una Clase
- * Esta clase sirve como el "molde" para crear productos individuales.
+ * ACTIVIDAD: Herencia en Programación Orientada a Objetos
+ * * CONCEPTO 1: CLASE BASE (Superclase o Padre)
+ * Contiene los atributos y métodos comunes para todos los productos.
  */
 class Producto {
-    // ATRIBUTOS: Son las propiedades o datos que guardará cada producto.
     public $id;
     public $nombre;
     public $precio;
     public $stock;
 
-    /**
-     * CONCEPTO 2: El Constructor
-     * Es un método especial que se ejecuta automáticamente cuando creamos un objeto.
-     * Su función es darle los valores iniciales al producto.
-     */
-    public function __construct($idInicial, $nombreInicial, $precioInicial, $stockInicial) {
-        $this->id = $idInicial;
-        $this->nombre = $nombreInicial;
-        $this->precio = $precioInicial;
-        $this->stock = $stockInicial;
+    public function __construct($id, $nombre, $precio, $stock) {
+        $this->id = $id;
+        $this->nombre = $nombre;
+        $this->precio = $precio;
+        $this->stock = $stock;
     }
 
-    /**
-     * CONCEPTO 3: Métodos (Comportamientos)
-     * Método para registrar la venta de un producto. Reduce el stock disponible.
-     */
     public function vender($cantidad) {
-        echo "<div style='margin-bottom: 8px;'>";
-        // Validamos si tenemos suficientes unidades para vender
         if ($cantidad <= $this->stock) {
-            $this->stock -= $cantidad; // Restamos la cantidad al stock actual
-            echo "<strong style='color: green;'>[VENTA EXITOSA]</strong> Se vendieron $cantidad unidades de: <u>$this->nombre</u>.<br>";
+            $this->stock -= $cantidad;
+            echo "<span style='color: green;'>[VENTA]</span> Se vendieron $cantidad unidades de: $this->nombre.<br>";
         } else {
-            // Mensaje de error si no hay suficiente stock
-            echo "<strong style='color: red;'>[ERROR]</strong> Stock insuficiente para vender $cantidad unidades de: <u>$this->nombre</u>.<br>";
-        }
-        echo "</div>";
-    }
-
-    /**
-     * Método para reabastecer el inventario de un producto.
-     */
-    public function abastecer($cantidad) {
-        if ($cantidad > 0) {
-            $this->stock += $cantidad; // Sumamos las nuevas unidades
-            echo "<div style='margin-bottom: 8px;'><strong style='color: blue;'>[REABASTECIMIENTO]</strong> Se agregaron $cantidad unidades a: <u>$this->nombre</u>.</div>";
+            echo "<span style='color: red;'>[ERROR]</span> Stock insuficiente para: $this->nombre.<br>";
         }
     }
 
     /**
-     * Método para mostrar de forma limpia la información del objeto en la pantalla.
+     * Método base para mostrar información que será reutilizado o sobrescrito.
      */
     public function mostrarInformacion() {
-        echo "<div style='border: 1px solid #ccc; padding: 10px; margin: 10px 0; background-color: #f9f9f9; border-radius: 5px; width: 300px;'>";
-        echo "<strong>ID:</strong> " . $this->id . "<br>";
-        echo "<strong>Producto:</strong> " . $this->nombre . "<br>";
-        echo "<strong>Precio:</strong> $" . number_format($this->precio, 2) . "<br>";
-        echo "<strong>Stock Actual:</strong> " . $this->stock . " unidades<br>";
-        echo "</div>";
+        echo "<strong>ID:</strong> $this->id | <strong>Producto:</strong> $this->nombre | <strong>Stock:</strong> $this->stock unidades | <strong>Precio:</strong> $$this->precio";
+    }
+}
+
+/**
+ * CONCEPTO 2: CLASE DERIVADA 1 (Subclase o Hijo)
+ * 'ProductoPerecedero' hereda de 'Producto' usando la palabra 'extends'.
+ */
+class ProductoPerecedero extends Producto {
+    // Atributo exclusivo de esta subclase
+    public $fechaCaducidad;
+
+    // Constructor de la subclase
+    public function __construct($id, $nombre, $precio, $stock, $fechaCaducidad) {
+        // Reutilización de código: Llamamos al constructor del padre
+        parent::__construct($id, $nombre, $precio, $stock);
+        // Inicializamos el atributo único
+        $this->fechaCaducidad = $fechaCaducidad;
+    }
+
+    /**
+     * CONCEPTO 3: Sobrescritura de Métodos (Polimorfismo)
+     * Modificamos el método del padre para adaptarlo a las necesidades del hijo.
+     */
+    public function mostrarInformacion() {
+        // Reutilizamos la salida del padre y le sumamos el dato exclusivo
+        parent::mostrarInformacion();
+        echo " | <strong style='color: #b45309;'>[CADUCA]:</strong> $this->fechaCaducidad";
+    }
+
+    /**
+     * Método exclusivo de esta subclase
+     */
+    public function verificarSiEstaVencido($fechaActual) {
+        if (strtotime($fechaActual) > strtotime($this->fechaCaducidad)) {
+            echo "<div style='color: #991b1b;'>⚠️ ALERTA: El producto $this->nombre ya caducó. Retirar de anaquel.</div>";
+        } else {
+            echo "<div style='color: #166534;'>✅ El producto $this->nombre es seguro para la venta.</div>";
+        }
+    }
+}
+
+/**
+ * CONCEPTO 4: CLASE DERIVADA 2 (Subclase o Hijo)
+ * Otra clase que hereda del mismo padre pero con un comportamiento distinto.
+ */
+class ProductoElectronico extends Producto {
+    // Atributo exclusivo
+    public $mesesGarantia;
+
+    public function __construct($id, $nombre, $precio, $stock, $mesesGarantia) {
+        parent::__construct($id, $nombre, $precio, $stock);
+        $this->mesesGarantia = $mesesGarantia;
+    }
+
+    // Sobrescritura del método para incluir la garantía
+    public function mostrarInformacion() {
+        parent::mostrarInformacion();
+        echo " | <strong style='color: #0369a1;'>[GARANTÍA]:</strong> $this->mesesGarantia meses";
+    }
+
+    /**
+     * Método exclusivo de esta subclase
+     */
+    public function extenderGarantia($mesesExtras) {
+        $this->mesesGarantia += $mesesExtras;
+        echo "<div style='color: #0369a1;'>🛠️ SE EXTENDIÓ LA GARANTÍA de $this->nombre por $mesesExtras meses más.</div>";
     }
 }
 
 // =========================================================================
-// PROGRAMA PRINCIPAL: Aquí es donde todo cobra vida.
+// PROGRAMA PRINCIPAL: Comprobación de la Herencia
 // =========================================================================
 
-echo "<h2>=== SISTEMA DE GESTIÓN DE INVENTARIO ===</h2>";
+echo "<h2>=== SISTEMA DE INVENTARIO CON HERENCIA ===</h2>";
 
-// CONCEPTO 4: Instanciación de Objetos
-// Aquí usamos el molde (Clase) para crear dos productos reales independientes.
-$producto1 = new Producto("P001", "Laptop ASUS", 15499.00, 10);
-$producto2 = new Producto("P002", "Mouse Logi", 450.00, 5);
+// Instanciación de las subclases
+$leche = new ProductoPerecedero("P701", "Leche Entera 1L", 25.00, 30, "2026-07-15");
+$pantalla = new ProductoElectronico("E302", "Smart TV 55", 8999.00, 5, 12);
 
-echo "<h3>Inventario Inicial:</h3>";
-$producto1->mostrarInformacion();
-$producto2->mostrarInformacion();
+echo "<h3>Estado Inicial de los Productos (Herencia de Métodos):</h3>";
+echo "<div style='background: #f8fafc; padding: 10px; margin-bottom: 10px; border-left: 4px solid #b45309;'>";
+$leche->mostrarInformacion();
+echo "</div>";
 
-echo "<h3>Simulando Movimientos de la Aplicación:</h3>";
-// Probamos vender una cantidad válida (El stock de la laptop bajará de 10 a 7)
-$producto1->vender(3);
+echo "<div style='background: #f8fafc; padding: 10px; margin-bottom: 20px; border-left: 4px solid #0369a1;'>";
+$pantalla->mostrarInformacion();
+echo "</div>";
 
-// Probamos reabastecer el mouse (El stock del mouse subirá de 5 a 15)
-$producto2->abastecer(10);
+echo "<h3>Prueba de Métodos Reutilizados (Vender):</h3>";
+$leche->vender(5);     // Funciona porque lo heredó del padre
+$pantalla->vender(1);  // Funciona porque lo heredó del padre
 
-// Probamos un error: intentar vender más mouses de los que tenemos (Pedimos 20, pero solo hay 15)
-$producto2->vender(20);
+echo "<h3>Prueba de Métodos Exclusivos de cada Subclase:</h3>";
+// Probamos el método único de comida usando una fecha simulada
+$leche->verificarSiEstaVencido("2026-07-20"); 
+
+// Probamos el método único del electrónico
+$pantalla->extenderGarantia(12);
 
 echo "<h3>Inventario Final Actualizado:</h3>";
-// Volvemos a mostrar la información para verificar que los datos cambiaron correctamente
-$producto1->mostrarInformacion();
-$producto2->mostrarInformacion();
+echo "<div style='background: #f8fafc; padding: 10px; border-left: 4px solid #b45309;'>";
+$leche->mostrarInformacion(); // El stock bajó de 30 a 25
+echo "</div>";
 ?>
